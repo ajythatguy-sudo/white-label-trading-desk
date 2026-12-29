@@ -1,0 +1,12 @@
+{
+  "name": "white-label-trading-desk",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "browser": "playwright test"
+  },
+  "devDependencies": {
+    "playwright": "1.61.1"
+  }
+}

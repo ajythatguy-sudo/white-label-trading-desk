@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Kiteframe · Trading desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="desk.css">
+  <script type="module" src="main.mjs"></script>
+</head>
+<body>
+<header>
+  <nav class="wrap">
+    <div class="picker">
+      <button id="switcher" aria-expanded="false" aria-controls="workspaces" title="Switch workspace">
+        <svg viewBox="0 0 32 32" class="logo" aria-hidden="true"><path fill="currentColor" d="M1 13 31 2 19 31l-4-11L28 5 12 17z"/><path fill="currentColor" opacity=".65" d="m4 20 7 2-9 8z"/></svg>
+        <span id="brand">Kiteframe</span><i data-icon="down"></i>
+      </button>
+      <div id="workspaces" class="panel" hidden></div>
+    </div>
+    <span class="divider"></span>
+    <div class="active-nav"><i data-icon="chart"></i>Trading desk</div>
+    <button id="studio"><i data-icon="palette"></i>Brand studio</button>
+    <div class="space"></div>
+    <span class="simulation"><b></b>Simulation</span>
+    <a id="source" href="https://github.com/ajythatguy-sudo/white-label-trading-desk" target="_blank" rel="noreferrer" aria-label="View source on GitHub"><i data-icon="code"></i><span>Source</span></a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1 class="sr">Simulated index futures desk</h1>
+  <section class="metrics" aria-label="Account">
+    <div>Account equity<strong id="balance"></strong></div>
+    <div>Realized P&amp;L<strong id="realized"></strong></div>
+    <div>Open P&amp;L<strong id="open"></strong></div>
+    <div>Net position<strong id="position"></strong></div>
+    <div class="risk">Daily loss limit<span id="loss"></span><div class="track"><div id="loss-meter"></div></div></div>
+  </section>
+  <div class="layout">
+    <section class="panel market" aria-label="Market replay">
+      <div class="instrument">
+        <div class="symbol" title="Synthetic index futures"><i data-icon="bars"></i>IDX</div>
+        <strong id="last"></strong>
+        <span id="change"></span>
+        <div class="space"></div>
+        <div class="interval" aria-label="Candle interval">
+          <button id="minute" aria-pressed="true">1m</button>
+          <button id="five" aria-pressed="false">5m</button>
+        </div>
+        <span class="divider"></span>
+        <button id="vwap" aria-pressed="true" title="Toggle volume-weighted average price"><i data-icon="wave"></i>VWAP</button>
+      </div>
+      <div class="chart">
+        <div id="summary"></div>
+        <canvas id="chart" role="img" aria-label="Synthetic IDX candles with volume. Use arrow keys to inspect bars." tabindex="0"></canvas>
+      </div>
+      <div class="transport">
+        <span class="session"><i data-icon="clock"></i><span id="clock"></span><span id="status">Paused</span></span>
+        <div class="space"></div>
+        <button id="reset" aria-label="Reset session" title="Reset this workspace to the start of replay"><i data-icon="reset"></i></button>
+        <button id="play" class="primary"></button>
+        <button id="step" aria-label="Step one minute" title="Step one minute"><i data-icon="step"></i></button>
+        <select id="speed" aria-label="Replay speed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select>
+      </div>
+    </section>
+    <section class="panel ticket" aria-labelledby="ticket-heading">
+      <div class="title"><h2 id="ticket-heading">Order ticket</h2><span class="space"></span><span class="tag">IDX</span></div>
+      <div class="segments"><button id="market" aria-pressed="true">Market</button><button id="limit" aria-pressed="false">Limit</button></div>
+      <div class="field">
+        <div class="between"><label for="quantity">Contracts</label><span id="max"></span></div>
+        <div class="quantity"><button id="minus" aria-label="Decrease contracts">−</button><input id="quantity" type="number" value="1" inputmode="numeric" min="1" max="999"><button id="plus" aria-label="Increase contracts">+</button></div>
+        <div id="sizes"></div>
+      </div>
+      <div id="price-field" hidden><label for="limit-price">Limit price</label><input id="limit-price" type="number" min=".25" step=".25" inputmode="decimal"></div>
+      <div class="trade"><button id="buy"><i data-icon="upRight"></i>Buy</button><button id="sell"><i data-icon="downRight"></i>Sell</button></div>
+      <button id="flatten"><i data-icon="close"></i>Flatten &amp; cancel</button>
+      <div id="feedback" role="status"></div>
+      <div class="info"><div class="between">Tick size<span>0.25 pts</span></div><div class="between">Value per tick<span id="value"></span></div></div>
+    </section>
+    <section class="panel ledger" aria-label="Account details">
+      <div class="tabs">
+        <button id="positions-tab" aria-pressed="true">Positions <span id="n-pos"></span></button>
+        <button id="orders-tab" aria-pressed="false">Orders <span id="n-orders"></span></button>
+        <button id="fills-tab" aria-pressed="false">Fills</button>
+        <button id="log-tab" aria-pressed="false">Event log</button>
+      </div>
+      <div id="ledger"></div>
+    </section>
+  </div>
+  <footer><span><i data-icon="shield"></i>Synthetic data only. No live orders.</span><button id="help"><i data-icon="help"></i>How it works</button></footer>
+</main>
+
+<dialog id="editor" aria-labelledby="studio-title">
+  <form id="design">
+    <div class="title"><h2 id="studio-title">Brand studio</h2><span class="space"></span><button type="button" data-dismiss aria-label="Close brand studio"><i data-icon="close"></i></button></div>
+    <p>Customize the current workspace. Your changes last until you reload the page.</p>
+    <label for="brand-name">Display name</label>
+    <input type="text" id="brand-name" required maxlength="24" autocomplete="off" spellcheck="false">
+    <fieldset><legend>Logo</legend><div id="marks" class="segments"></div></fieldset>
+    <fieldset><legend>Appearance</legend><div class="segments"><button id="dark" type="button">Dark</button><button id="light" type="button">Light</button></div></fieldset>
+    <fieldset><legend>Accent color</legend><div id="swatches"></div></fieldset>
+    <div id="sample"></div>
+    <button type="submit" id="save-brand" class="primary">Apply branding</button>
+  </form>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <div class="title"><h2 id="guide-title">Try the desk</h2><span class="space"></span><button data-dismiss aria-label="Close guide"><i data-icon="close"></i></button></div>
+  <p><strong>Replay the tape.</strong> Press play or step forward one minute. Each quote is the close of a synthetic one-minute bar. Changing the chart interval only changes the view.</p>
+  <p><strong>Test a rule.</strong> On the starting desk you already hold one contract. Try buying five more, then check the event log. Reset rewinds this workspace, including its orders and P&amp;L.</p>
+  <p><strong>Check a fill.</strong> A buy limit fills at the first close at or below your price. A sell limit fills at or above it. Orders fill in full. There are no fees, latency or intrabar fills.</p>
+  <p><strong>Switch brands.</strong> Use the name in the top left to change workspaces. Each keeps its own orders, replay and loss limit. Brand studio changes the look without resetting your trades.</p>
+  <p><strong>Daily loss limit.</strong> If realized plus open P&amp;L reaches the negative limit, the desk cancels orders and closes positions at that quote. Only a reset unlocks it.</p>
+</dialog>
+</body>
+</html>
