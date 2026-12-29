@@ -1,5 +1,7 @@
 # White-label trading desk
 
+[![Kiteframe with a synthetic candlestick chart. Open the simulator.](preview.svg)](https://ajythatguy-sudo.github.io/white-label-trading-desk/)
+
 [**Open the interactive desk**](https://ajythatguy-sudo.github.io/white-label-trading-desk/) · [Order engine](engine.mjs) · [Browser tests](tests/desk.spec.ts) · [CI runs](https://github.com/ajythatguy-sudo/white-label-trading-desk/actions/workflows/test.yml)
 
 I built this simulator to explore a question I run into as both a trader and an engineer. What should a trading platform do when a price jumps straight past a loss limit?

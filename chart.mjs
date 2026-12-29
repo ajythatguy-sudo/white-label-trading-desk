@@ -67,6 +67,7 @@ export function mountChart(canvas, summary) {
       const py = Math.round(y(p)) + 0.5
       if (py < 8 || py > range + 4) continue
       line(left, py, axis, py, grid)
+      if (Math.abs(py - y(desk.mark)) < 18) continue
       ctx.textAlign = 'center'
       ctx.fillStyle = muted
       ctx.fillText(price(p), (axis + width) / 2, py)
